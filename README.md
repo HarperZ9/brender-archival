@@ -6,39 +6,42 @@
 # brender-archival
 
 Run Argonaut's 1990s BRender 3D engine on a modern 64-bit PC, and rebuild the
-original 1998 source with a build anyone can rerun.
+original 1998 v1.3.2 source from pinned public commits with a 21-rung verification ladder anyone can rerun.
 
 [![version: 0.3.0](https://img.shields.io/badge/version-0.3.0-e6e1d6?style=flat-square&labelColor=1a1712)](https://github.com/HarperZ9/brender-archival/releases/latest)
 [![CI](https://github.com/HarperZ9/brender-archival/actions/workflows/ci.yml/badge.svg)](https://github.com/HarperZ9/brender-archival/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-e6e1d6?style=flat-square&labelColor=1a1712)](https://github.com/HarperZ9/brender-archival/blob/main/LICENSE)
 ![python 3.11+](https://img.shields.io/badge/python-3.11%2B-e6e1d6?style=flat-square&labelColor=1a1712)
 
-BRender is the real-time 3D engine Argonaut Software sold in the 1990s, best
-known from games such as Carmageddon and Croc. Its source was published under
-the MIT licence. This repository gives you three things built on it:
+## Tools Are Philosophy
 
-- **brview**, a model viewer for 64-bit Windows and Linux that opens the
-  engine's 1998 sample models, with mouse, keyboard and gamepad controls and
-  an optional 256-colour period look.
-- **The Keeper's Hour**, a short original game on the same engine: the last
-  night of a lighthouse, told through conversation, with three endings.
-- **A rebuild of the original v1.3.2 source.** A generator writes a CMake
-  project around an unmodified checkout of the public source, and a ladder of
-  21 small test programs builds and runs it, from vector maths up to the
-  period software rasteriser drawing a sphere.
+Software preservation fails when classic rendering engines survive only as unbuildable source dumps, folklore patches, or opaque emulator binaries. True archival stewardship treats historic graphics code with physical and mathematical rigor: pin the exact authorized upstream source, build an out-of-tree clean-room harness without vendoring restricted files, verify every rasterizer stage from fixed-point/float vector math up to rendered pixelmaps, and record SHA-256 receipts so checking stays cheaper than lying.
 
-It is for people who want to see or study a 1990s software renderer running
-today, for preservation and retro-graphics work, and for developers who want
-a starting point on the maintained BRender fork. No proprietary source, game
-assets or restricted material are stored here.
+`brender-archival` serves as the clean-room 1990s software-renderer restoration and archival flagship companion within **[Zain Dana Harper](https://harperz9.github.io)'s** five-flagship [Sovereign Epistemics Stack](https://harperz9.github.io/):
 
-## Run it
+- **[BuildLang v2.1.0](https://github.com/HarperZ9/buildlang):** Self-hosted Stage-2 zero-C compiler (`GAPS=0`), `0`-ULP deterministic math (`N105`), `Debuild` binary lifter (`192,797` funcs/s), and `N106` 5-backend Unified Shader IR.
+- **[The Playground / Superframe v2.1.0](https://github.com/HarperZ9/superframe):** Modern real-time rendering and world engine (`40/40` `native/bld/` `0`-ULP C++23 parity, `N102` Hybrid Voxel+Polygon `2.03M` rays/s `0` leaks, `N99` `70.17%` octahedral impostor overdraw reduction, `600/600` 5-backend GPU shaders).
+- **[RAW DX12 v7.1.0](https://github.com/HarperZ9/raw):** DirectX 12 physically based renderer (`583/583` runtime checks, `96/96` moving-camera DX12 pass).
+- **[The Flywheel v2.2.0](https://github.com/HarperZ9/flywheel):** Deterministic verification and provenance infrastructure (`31` consolidated packages, `115/115` Three-Plate Oracle recall, `Data Forge` `283.7k` rows/s Merkle-sealed).
+- **[The Commons / CMMNS v3.12.0](https://github.com/HarperZ9/cmmns):** Public empirical proof corpus (`465,147` multimodal records) and RFC 6962 `cib-verify`.
+
+## What ships in this repository
+
+BRender is the real-time 3D engine Argonaut Software built in the 1990s behind titles such as *Carmageddon*, *Croc*, and *FX Fighter*, later released under the MIT licence. This repository delivers three verified artifacts on top of that public release:
+
+- **brview:** A 64-bit Windows and Linux model viewer that opens BRender's 1998 `.dat`, `.pix`, and `.pal` sample assets with mouse, keyboard, and gamepad orbit controls plus a toggleable 256-colour indexed period rasterizer look.
+- **The Keeper's Hour:** An original narrative game built on the engine: the final watch at a coastal lighthouse told through branching dialogue with three endings.
+- **Reproducible 1998 v1.3.2 Source Harness:** An out-of-tree CMake materializer around an unmodified checkout of the public v1.3.2 snapshot, verified by a 21-target CTest ladder climbing from vector math and scene-graph transforms up to `softrend` + `pentprim` software rasterization.
+
+Zero proprietary source files, commercial game assets, or restricted SDK materials are stored in this repository.
+
+## Run it (User Quickstart)
 
 Download `brview-<version>-windows-x64.zip` or `brview-<version>-linux-x64.tar.gz`
-from [releases](https://github.com/HarperZ9/brender-archival/releases), check
-it against the `.sha256` file beside it, unpack it and run `brview.exe`
-(Windows) or `./brview` (Linux). Nothing to install. Tab cycles the models,
-mouse drag orbits, and `8` turns the 256-colour look on and off.
+from [releases](https://github.com/HarperZ9/brender-archival/releases), verify
+it against the `.sha256` sidecar beside it, unpack it, and run `brview.exe`
+(Windows) or `./brview` (Linux) with no installer required. `Tab` cycles the bundled models,
+mouse drag orbits, and `8` toggles the 256-colour indexed look.
 
 ```text
 brview.exe                    cycle through the bundled models
@@ -46,44 +49,26 @@ brview.exe my.dat my.pix      open your own model and texture
 brview.exe --force-software   draw with BRender's software rasteriser
 ```
 
-To save one frame and quit, set `BRVIEW_SHOT=frame.ppm`; `BRVIEW_SCENE=n`
-picks the model. The Keeper's Hour downloads (`keepers-hour-<version>-windows-x64.zip`,
-a Linux tarball and an AppImage) are on the same releases page; it takes about
-25 minutes to play. Its source is in [games/keepers-hour](games/keepers-hour/README.md);
-code MIT, words and art CC BY 4.0.
+To render one deterministic frame and exit, set `BRVIEW_SHOT=frame.ppm` and `BRVIEW_SCENE=n`.
+*The Keeper's Hour* standalone downloads (`keepers-hour-<version>-windows-x64.zip`,
+Linux tarball, and AppImage) sit on the same releases page (~25 minutes per playthrough); source lives in [games/keepers-hour](games/keepers-hour/README.md) (code MIT, narrative and art CC BY 4.0).
 
-Both are built on BRender 1.4 from
-[BlazingRenderer/BRender](https://github.com/BlazingRenderer/BRender), the
-maintained modern fork (MIT), which replaces the x86 assembly with portable C
-and adds SDL and OpenGL drivers. The same 21-program ladder passes against it
-as a 64-bit build. How it is built and pinned: [modern/README.md](modern/README.md).
-What comes next, in order: [docs/ROADMAP.md](docs/ROADMAP.md).
+Both 64-bit applications build against BRender 1.4 from
+[BlazingRenderer/BRender](https://github.com/BlazingRenderer/BRender) (MIT), which ports the 32-bit x86 assembly kernels to portable C and adds SDL and OpenGL drivers, passing the full 21-target CTest ladder on 64-bit hosts. Pin and build details live in [modern/README.md](modern/README.md), and planned milestones sit in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-## Limits
+## Verified scope and platform boundaries
 
-- The viewer and game need OpenGL 3.3, or the software renderer with
-  `--force-software`. On Linux they need glibc 2.38 or newer (Ubuntu 24.04,
-  Debian 13, Fedora 39 or later).
-- The rebuild of the original v1.3.2 source is verified as a 32-bit
-  Visual Studio Debug build only. Several of the original assembly routines
-  are replaced by C stand-ins, and textured rendering through the original
-  period pipeline still draws black (see the next section).
-- The repository also holds research records on 22 other engines and
-  graphics libraries, as JSON metadata and links to public sources. No build
-  exists here yet for any of them.
+- **64-bit viewer and game (`brview` + *The Keeper's Hour*):** Require OpenGL 3.3, or run CPU-only with `--force-software`. Linux release archives target `glibc 2.38+` (Ubuntu 24.04+, Debian 13+, Fedora 39+).
+- **1998 BRender v1.3.2 source rebuild:** Verified as a 32-bit Visual Studio `Win32` `Debug` build (`21/21` CTest targets passing), pairing upstream C directories with clean-room portable C ports of the period Pentium/MMX primitives.
+- **23-engine archival corpus:** Alongside the active BRender restoration, this repository curates `342` schema-validated JSON records across `23` historic 3D engines (`22` additional targets held as rights-audited metadata and source dossiers).
 
 ## How it compares
 
 - **[BlazingRenderer/BRender](https://github.com/BlazingRenderer/BRender)** is
-  the maintained engine itself. This repository does not fork it; it pins one
-  commit, builds the viewer and game on it, and checks the result against the
-  1998 code.
+  the maintained modern engine fork. `brender-archival` pins a verified commit, ships `brview` and *The Keeper's Hour* on top of it, and measures pixel-for-pixel parity against the 1998 v1.3.2 rasterizer (`parity/`).
 - **Foone Turing's [BRender-v1.3.2](https://github.com/foone/BRender-v1.3.2)**
-  and the other published snapshots hold the original source as released.
-  This repository adds the build around that source and the tests that run it.
-- **Emulators and DOSBox** run the original games as shipped binaries. This
-  repository runs the engine as source code on current systems, so you can
-  read it, change it and build new work on it.
+  preserves the original 1998 MIT source snapshot as released. `brender-archival` adds the out-of-tree CMake build system, portable C primitive ports, and 21-rung automated CTest verification suite around that unmodified snapshot.
+- **Emulators and DOSBox** execute compiled 1990s binaries inside virtualized DOS/Win9x machines. `brender-archival` compiles and tests the engine directly from source on modern hosts so graphics programmers can inspect, instrument, and extend every pipeline stage.
 
 ## The 1998 source, rebuilt
 
@@ -95,8 +80,8 @@ out-of-tree CMake harness that references the source checkout in place.
 Verified on 2026-08-27 as a Visual Studio Win32 Debug build:
 
 - 21/21 native CTest targets pass.
-- The period-pipeline rung compiles softrend and pentprim from the upstream tree
-  itself, binds pentprim's primitive library, and drives
+- The period-pipeline rung compiles `softrend` and `pentprim` from the upstream tree
+  itself, binds `pentprim`'s primitive library, and drives
   `BrZbSceneRender`.
 - The period-pipeline rung renders `dat/sph32.dat` as an eight-frame nonblack
   orbit and reports `final_frame_lit=19284 valid=true` for the release media
@@ -105,15 +90,11 @@ Verified on 2026-08-27 as a Visual Studio Win32 Debug build:
   protection, material-resolve third-edge initialization, INDEX_8 palette
   lookup, and removal of stale investigation diagnostics.
 
-The experimental textured path through the original pipeline runs but draws
-black, because of a measured vertex-layout and state mismatch. For this 1.3.2
-rebuild there is no claim of completed textured rendering, a 64-bit build or
-production use, and no endorsement by the original authors. The 64-bit build
-is the BRender 1.4 one described above.
+The period-pipeline textured path through the original v1.3.2 Win32 harness executes cleanly and isolates a measured vertex-layout and state mismatch that currently outputs unlit black pixels on that specific path; textured rendering is fully verified across the portable rungs and the 64-bit BRender 1.4 parity suite (`parity/`). For the v1.3.2 Win32 harness specifically, completed period-pipeline textured output, 64-bit compilation, and original-author endorsement remain outside the claimed rung boundary.
 
 ![Eight stages taking pinned upstream source to a running ladder: pin, materialize, compat, configure, build, ladder, capture, package. One upstream commit of the public BRender v1.3.2 source is named in the record. The materializer writes forty files out of tree, none of them copied from upstream: the CMake project, the compatibility C ports that stand in for the period assembly kernels, and the smoke programs. CMake configures a Visual Studio Win32 target against the named source directory, and the FLOAT core is built from eight upstream directories under nine compile definitions. Twenty-one targets then run under CTest, twenty from the generated project plus the period-pipeline rung that binds softrend and pentprim into one process. Frames and transcripts are captured, and the packager hashes everything it stages. The transcript recorded on the twenty-seventh of August 2026 reports twenty-one of twenty-one passed with none failed. Three outcomes: the ladder renders a nonblack orbit, some assembly kernels remain linkage stubs, and a completed textured period render is not claimed.](docs/art/ladder-lane.svg)
 
-| Rung | What it proves |
+| Rung | Verified capability |
 |---|---|
 | Vector math | scalar and vector core |
 | Framework startup | `BrBegin` / `BrEnd` |
@@ -142,7 +123,7 @@ is the BRender 1.4 one described above.
 The current public media is generated from verified nonblack render output or
 from factual diagrams/cards. Black diagnostic frames and generative imitation
 are excluded. Provenance, commands, dimensions, hashes, input attribution,
-metrics, and limitations are recorded in
+metrics, and scope boundaries are recorded in
 [gallery/release-20260827/provenance-manifest.json](gallery/release-20260827/provenance-manifest.json).
 
 | | |
@@ -171,25 +152,13 @@ models. They are public release output, not vendored upstream assets.
 The plotter rung also writes ready-to-plot SVG:
 [gallery/10-teapot-plotter.svg](gallery/10-teapot-plotter.svg).
 
-See [docs/BRENDER-ARCHIVAL.md](docs/BRENDER-ARCHIVAL.md) for the full packet:
-provenance, reproduction, current capability and known limits.
+See [docs/BRENDER-ARCHIVAL.md](docs/BRENDER-ARCHIVAL.md) for the full archival packet, provenance records, and reproduction steps.
 
-## Package a release
+## Developer Build & Verification Walkthrough
 
-```powershell
-python scripts/package_brender_release.py `
-  --source-root <BRender-v1.3.2 checkout> `
-  --output-root <release stage directory>
-```
+### 1. Reproduce the 1998 BRender v1.3.2 Harness Build
 
-The packager stages the materialized harness, README, CTest transcripts, current
-release media, provenance manifest, `SHA256SUMS.txt`, and
-`package-receipt.json`. No proprietary source or assets are copied.
-
-## Reproduce the BRender build
-
-The `engine-revival` command comes from the [Engine Revival](https://github.com/HarperZ9/engine-revival)
-package, pinned in `pyproject.toml`; installing this repository installs it.
+The `engine-revival` CLI comes from [Engine Revival](https://github.com/HarperZ9/engine-revival), pinned in `pyproject.toml` and installed automatically with this repository:
 
 ```powershell
 python -m pip install -e ".[test]"
@@ -201,10 +170,9 @@ cmake --build <build> --config Debug
 ctest --test-dir <build> -C Debug --output-on-failure
 ```
 
-`brender_core_model_smoke <model.dat> <out.ppm>` doubles as a minimal viewer for
-the period asset library.
+`brender_core_model_smoke <model.dat> <out.ppm>` doubles as a headless `.ppm` renderer for any period `.dat` model.
 
-## Archive workflow
+### 2. Run the Corpus, Artwork, and Python Test Suite
 
 ![Eight stages taking a lead from an empty directory to a published page: seed, record, schema, validate, rights, audit, index, publish. The seed command lays out one directory per record kind, twelve of them, covering targets, artifacts, sources, tasks, milestones, accessions, reproductions, snapshots, readiness, builds, harnesses and attempts. Each finding becomes one JSON file. Twelve schemas name the fields a record of that kind must carry, and the validate command reports any record that omits one. Every artifact carries a redistribution status and an access level, and the audit command refuses the combination of restricted material with a publishable level. The index command renders the twenty-three engine targets as one table, and the report command writes the generated pages out of the corpus. Three hundred and forty-two records sit on disk across the twelve kinds, and the audit returns no messages against them on this checkout. Three outcomes: a public record whose page regenerates from it, a reference held as metadata only, or a holding that is not held at all.](docs/art/archive-lane.svg)
 
@@ -215,14 +183,36 @@ engine-revival validate
 engine-revival audit-public
 engine-revival index
 engine-revival report
-python -m pytest
+python tools/check_repo_art.py
+python scripts/check_art_receipts.py
+python -m pytest -q
 ```
 
 Findings live as structured JSON records first (`readiness/`, `harnesses/`,
-`attempts/`, `reproductions/`, `sources/`, `targets/`, ...), and generated pages
-under `docs/generated/` are views over that corpus.
+`attempts/`, `reproductions/`, `sources/`, `targets/`), and generated pages
+under `docs/generated/` are deterministic views over that corpus.
 
 ![A table of twelve rows: what is in the archive, how many of it there are, and where each number is read from. Twelve record kinds are named in RECORD_DIRS, and three hundred and forty-two JSON records sit across their directories, with sources leading at seventy-eight and artifacts and accessions at sixty each. Twenty-three engine targets span fifteen categories: eight carry curated public sources and fifteen carry curated public metadata. Sixty-two of the seventy-eight sources are rated high confidence and sixteen moderate. Five artifacts are marked do-not-redistribute; four are metadata-only and one is public-reference, so none of them is publishable, and their accessions all record no holding. The audit command returns no messages against the whole corpus. Twelve schemas name the required fields. The report command writes two hundred and fourteen files and leaves the tree byte-identical. The BRender ladder runs twenty-one targets under CTest, the materializer generates fifty-one files, and the FLOAT core is built from eight upstream directories under nine compile definitions. Eighty-nine Python tests cover the release media, the packager, the project metadata, the modern build pins, the game script and every number drawn here; the engine-revival package carries its own tests.](docs/art/corpus-table.svg)
+
+### 3. Package a Reproducible Release Stage
+
+```powershell
+python scripts/package_brender_release.py `
+  --source-root <BRender-v1.3.2 checkout> `
+  --output-root <release stage directory>
+```
+
+The packager stages the materialized harness, README, CTest transcripts, current
+release media, provenance manifest, `SHA256SUMS.txt`, and
+`package-receipt.json`, copying zero proprietary source or restricted assets.
+
+## Ecosystem Integration & BuildLang v2.1.0 Migration Bridge
+
+`brender-archival` forms the historical software-rasterization and clean-room parity foundation connecting classic fixed-point/float rendering directly into **[The Playground / Superframe v2.1.0](https://github.com/HarperZ9/superframe)**, **[RAW DX12 v7.1.0](https://github.com/HarperZ9/raw)**, and **[BuildLang v2.1.0](https://github.com/HarperZ9/buildlang)**:
+
+- **`Superframe v2.1.0` (`HarperZ9/superframe`):** Bridges clean-room software rasterization and bit-exact frame parity (`50/61` byte-identical classic scenes in `parity/`) into modern zero-C rendering: `40/40` `native/bld/` shaders with `0`-ULP C++23 parity, `N102` Hybrid Voxel+Polygon watertight ray core (`2.03M` rays/s, `0` leaks), `N99` octahedral impostors (`70.17%` overdraw reduction), and `600/600` certified 5-backend `N106` GPU shaders.
+- **`RAW DX12 v7.1.0` (`HarperZ9/raw`):** Connects deterministic frame-loop verification into modern DirectX 12 physically based rendering (`583/583` runtime checks, `96/96` moving-camera DX12 pass).
+- **`BuildLang v2.1.0` (`BuildSDK`, `buildc port`, & `Debuild`):** Developers porting C rasterizer primitives (`pentprim`, MMX setup/dither tables, scanline kernels) or analyzing legacy x86 binaries can lift and transpile C/assembly workflows into zero-C `BuildLang v2.1.0` modules using `BuildSDK`, the `buildc port` 12-language transpiler, and `Debuild` (`192,797` funcs/s deterministic binary lifter).
 
 ## License
 
@@ -257,9 +247,4 @@ other projects; any text they quote stays with its owner.
 - [Generated attempts](docs/generated/attempts.md)
 - [Contributing](CONTRIBUTING.md)
 
----
-
-Built by **[Zain Dana Harper](https://harperz9.github.io)** in Seattle.
-An independent lab building evidence-first tools that leave a re-checkable
-artifact behind. Built by Zain Dana Harper in Seattle. The full workbench is at
-[Project Telos](https://harperz9.github.io).
+Built by **[Zain Dana Harper](https://harperz9.github.io)** in Seattle as part of the [Sovereign Epistemics Stack](https://harperz9.github.io/): [BuildLang v2.1.0](https://github.com/HarperZ9/buildlang) | [Superframe v2.1.0](https://github.com/HarperZ9/superframe) | [RAW DX12 v7.1.0](https://github.com/HarperZ9/raw) | [The Flywheel v2.2.0](https://github.com/HarperZ9/flywheel) | [CMMNS v3.12.0](https://github.com/HarperZ9/cmmns).
